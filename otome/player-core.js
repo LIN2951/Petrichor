@@ -45,16 +45,16 @@
     return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
   }
   function cleanName(name) {
-    return String(name || '').replace(/\\.[^.]+$/, '').replace(/[_]+/g, ' ').trim() || '未命名音声';
+    return String(name || '').replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim() || '未命名音声';
   }
   function parseFilename(name) {
     const clean = cleanName(name);
-    const match = clean.match(/^(.+?)\\s+[-–—]\\s+(.+)$/);
+    const match = clean.match(/^(.+?)\s+[-–—]\s+(.+)$/);
     return match ? { artist: match[1].trim(), title: match[2].trim() } : { artist: '', title: clean };
   }
 
   async function importFiles(fileList, onProgress) {
-    const files = Array.from(fileList || []).filter(file => file && (file.type.startsWith('audio/') || /\\.(mp3|m4a|aac|wav|flac|ogg|opus|aiff?|caf)$/i.test(file.name)));
+    const files = Array.from(fileList || []).filter(file => file && (file.type.startsWith('audio/') || /\.(mp3|m4a|aac|wav|flac|ogg|opus|aiff?|caf)$/i.test(file.name)));
     const result = { added: 0, skipped: 0, failed: 0, errors: [] };
     const existing = await listWorks();
     const known = new Set(existing.map(item => item.fingerprint));
@@ -126,34 +126,34 @@
 
   function parseTimestamp(value) {
     const s = String(value).trim().replace(',', '.');
-    const m = s.match(/^(?:(\\d+):)?(\\d{1,2}):(\\d{2})(?:\\.(\\d{1,3}))?$/);
+    const m = s.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?$/);
     if (!m) return null;
     return (Number(m[1] || 0) * 3600) + (Number(m[2]) * 60) + Number(m[3]) + Number(('0.' + (m[4] || '0')));
   }
   function parseSubtitle(text, format) {
-    const raw = String(text || '').replace(/^\\uFEFF/, '').replace(/\\r/g, '');
+    const raw = String(text || '').replace(/^\uFEFF/, '').replace(/\r/g, '');
     const cues = [];
-    if (format === 'lrc' || (!format && /^\\s*\\[\\d{1,2}:\\d{2}/m.test(raw))) {
-      raw.split('\\n').forEach(line => {
-        const matches = [...line.matchAll(/\\[(\\d{1,2}:\\d{2}(?:\\.\\d{1,3})?)\\]/g)];
-        const content = line.replace(/\\[[^\\]]+\\]/g, '').trim();
+    if (format === 'lrc' || (!format && /^\s*\[\d{1,2}:\d{2}/m.test(raw))) {
+      raw.split('\n').forEach(line => {
+        const matches = [...line.matchAll(/\[(\d{1,2}:\d{2}(?:\.\d{1,3})?)\]/g)];
+        const content = line.replace(/\[[^\]]+\]/g, '').trim();
         matches.forEach(match => {
           const start = parseTimestamp(match[1]);
           if (start !== null && content) cues.push({ start, end: start + 5, text: content, translation: '' });
         });
       });
     } else {
-      const blocks = raw.split(/\\n\\s*\\n/);
+      const blocks = raw.split(/\n\s*\n/);
       blocks.forEach(block => {
-        const lines = block.split('\\n').map(line => line.trim()).filter(Boolean);
+        const lines = block.split('\n').map(line => line.trim()).filter(Boolean);
         const timeLine = lines.find(line => line.includes('-->'));
         if (!timeLine) return;
         const parts = timeLine.split('-->');
         const start = parseTimestamp(parts[0]);
-        const end = parseTimestamp((parts[1] || '').trim().split(/\\s+/)[0]);
+        const end = parseTimestamp((parts[1] || '').trim().split(/\s+/)[0]);
         const timeIndex = lines.indexOf(timeLine);
-        const body = lines.slice(timeIndex + 1).filter(line => !/^\\d+$/.test(line));
-        if (start !== null && end !== null && end >= start && body.length) cues.push({ start, end, text: body.join('\\n'), translation: '' });
+        const body = lines.slice(timeIndex + 1).filter(line => !/^\d+$/.test(line));
+        if (start !== null && end !== null && end >= start && body.length) cues.push({ start, end, text: body.join('\n'), translation: '' });
       });
     }
     return cues.sort((a, b) => a.start - b.start);
@@ -168,9 +168,9 @@
   }
   function exportSRT(cues) {
     return (cues || []).map((cue, index) =>
-      (index + 1) + '\\n' + formatTime(cue.start) + ' --> ' + formatTime(cue.end) + '\\n' +
-      cue.text + (cue.translation ? '\\n' + cue.translation : '')
-    ).join('\\n\\n');
+      (index + 1) + '\n' + formatTime(cue.start) + ' --> ' + formatTime(cue.end) + '\n' +
+      cue.text + (cue.translation ? '\n' + cue.translation : '')
+    ).join('\n\n');
   }
   async function saveSubtitle(workId, name, cues, language) {
     const record = { id: id('sub'), workId, name: name || '字幕', language: language || 'und', cues: cues || [], updatedAt: Date.now() };
