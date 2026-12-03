@@ -54,7 +54,7 @@
   }
 
   async function importFiles(fileList, onProgress) {
-    const files = Array.from(fileList || []).filter(file => file && (file.type.startsWith('audio/') || /\.(mp3|m4a|aac|wav|flac|ogg|opus|aiff?|caf)$/i.test(file.name)));
+    const files = Array.from(fileList || []).filter(file => file && (String(file.type || '').startsWith('audio/') || /\.(mp3|m4a|aac|wav|flac|ogg|opus|aiff?|caf)$/i.test(file.name)));
     const result = { added: 0, skipped: 0, failed: 0, errors: [] };
     const existing = await listWorks();
     const known = new Set(existing.map(item => item.fingerprint));
