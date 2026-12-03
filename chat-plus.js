@@ -145,7 +145,13 @@
     })
     composer = found
     if (!found) { fab.style.display = 'none'; return }
-    var bar = found.closest('.offline-input-container') || found
+    // 向上找到整条输入栏（高度仍然较小的最外层），按钮放在它上方，不挡住功能键
+    var bar = found
+    while (bar.parentElement && bar.parentElement !== document.body) {
+      var h = bar.parentElement.getBoundingClientRect().height
+      if (h >= 180 || h < bar.getBoundingClientRect().height) break
+      bar = bar.parentElement
+    }
     fab.style.display = 'block'
     fab.style.right = '12px'
     fab.style.bottom = (window.innerHeight - bar.getBoundingClientRect().top + 8) + 'px'

@@ -23,6 +23,9 @@
     unlocked: state.locked === false && away < limit
   }
   window.__prSave = function (k, v) {
+    // 恢复用的对话只反映当前状态：退回列表或离开聊天后，再进来不会又跳回旧对话
+    if (k === 'conv' && !v) window.__prResume.conv = null
+    if (k === 'app' && v !== 'chat') window.__prResume.conv = null
     if (state[k] === v) return
     state[k] = v
     state.seenAt = Date.now()
