@@ -107,7 +107,7 @@
     return root.URL.createObjectURL(record.blob);
   }
   async function deleteWork(workId) {
-    await request([STORE.works, STORE.audio, STORE.progress, STORE.subtitles], 'readwrite', tx => {
+    await request([STORE.works, STORE.audio, STORE.progress, STORE.subtitles, STORE.bookmarks], 'readwrite', tx => {
       tx.objectStore(STORE.works).delete(workId);
       tx.objectStore(STORE.audio).delete(workId);
       tx.objectStore(STORE.progress).delete(workId);
