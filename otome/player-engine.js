@@ -85,7 +85,7 @@
       if (!work) throw new Error('找不到这部音声作品');
       const at = this.queue.findIndex(item => item.id === workId);
       if (at < 0) { this.queue = [work]; this.index = 0; }
-      else { this.queue[this.index] = work; this.index = at; }
+      else { this.queue[at] = work; this.index = at; }
       this.current = work;
       await this._replaceSource(work);
       const saved = await this.store.getProgress(work.id).catch(() => null);
