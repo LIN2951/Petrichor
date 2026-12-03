@@ -1,0 +1,19 @@
+{
+  "name": "Petrichor · Otome Audio",
+  "short_name": "Petrichor Audio",
+  "description": "独立乙女音声播放器与字幕翻译工作台",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111015",
+  "theme_color": "#17151b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
