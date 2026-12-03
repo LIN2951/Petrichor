@@ -16,6 +16,7 @@
 - `importFiles(files, onProgress)`：导入本地音频文件
 - `listWorks()` / `getWork(id)` / `updateWork(id, patch)`
 - `getAudioURL(id)`：读取音频并创建临时播放 URL
+- `window.PetrichorOtomePlayer`：独立播放引擎，支持队列、断点续播、倍速、音量、单曲/列表循环、AB 循环、睡眠定时、Media Session 锁屏控制
 - `saveProgress(id, seconds, duration)` / `getProgress(id)`
 - `parseSubtitle(text, 'srt' | 'vtt' | 'lrc')`
 - `saveSubtitle(id, name, cues, language)` / `listSubtitles(id)`
