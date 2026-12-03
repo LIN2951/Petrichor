@@ -6,8 +6,8 @@
   'use strict';
 
   const DB_NAME = 'petrichor_otome_audio_v1';
-  const DB_VERSION = 1;
-  const STORE = { works: 'works', audio: 'audio', subtitles: 'subtitles', progress: 'progress' };
+  const DB_VERSION = 2;
+  const STORE = { works: 'works', audio: 'audio', subtitles: 'subtitles', progress: 'progress', bookmarks: 'bookmarks' };
   let dbPromise;
 
   function openDB() {
@@ -21,6 +21,7 @@
         if (!db.objectStoreNames.contains(STORE.audio)) db.createObjectStore(STORE.audio, { keyPath: 'id' });
         if (!db.objectStoreNames.contains(STORE.subtitles)) db.createObjectStore(STORE.subtitles, { keyPath: 'id' });
         if (!db.objectStoreNames.contains(STORE.progress)) db.createObjectStore(STORE.progress, { keyPath: 'workId' });
+        if (!db.objectStoreNames.contains(STORE.bookmarks)) db.createObjectStore(STORE.bookmarks, { keyPath: 'id' });
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => { dbPromise = null; reject(request.error || new Error('音声资料库打开失败')); };
@@ -110,6 +111,8 @@
       tx.objectStore(STORE.works).delete(workId);
       tx.objectStore(STORE.audio).delete(workId);
       tx.objectStore(STORE.progress).delete(workId);
+      const marks = tx.objectStore(STORE.bookmarks).getAll();
+      marks.onsuccess = () => marks.result.filter(item => item.workId === workId).forEach(item => tx.objectStore(STORE.bookmarks).delete(item.id));
       const store = tx.objectStore(STORE.subtitles);
       const getAll = store.getAll();
       getAll.onsuccess = () => getAll.result.filter(item => item.workId === workId).forEach(item => store.delete(item.id));
@@ -122,6 +125,20 @@
   }
   function getProgress(workId) {
     return request(STORE.progress, 'readonly', tx => tx.objectStore(STORE.progress).get(workId));
+  }
+
+  async function saveBookmark(workId, seconds, note) {
+    const work = await getWork(workId);
+    if (!work) throw new Error('找不到这部音声作品');
+    const value = { id: id('mark'), workId, seconds: Math.max(0, Number(seconds) || 0), note: String(note || '').trim().slice(0, 240), createdAt: Date.now() };
+    await request(STORE.bookmarks, 'readwrite', tx => tx.objectStore(STORE.bookmarks).put(value));
+    return value;
+  }
+  function listBookmarks(workId) {
+    return request(STORE.bookmarks, 'readonly', tx => tx.objectStore(STORE.bookmarks).getAll()).then(items => items.filter(item => item.workId === workId).sort((a, b) => a.seconds - b.seconds));
+  }
+  function deleteBookmark(bookmarkId) {
+    return request(STORE.bookmarks, 'readwrite', tx => tx.objectStore(STORE.bookmarks).delete(bookmarkId));
   }
 
   function parseTimestamp(value) {
@@ -201,7 +218,7 @@
 
   root.PetrichorOtomeAudio = Object.freeze({
     dbName: DB_NAME, importFiles, listWorks, getWork, updateWork, getAudioURL,
-    deleteWork, saveProgress, getProgress, parseSubtitle, exportSRT,
+    deleteWork, saveProgress, getProgress, saveBookmark, listBookmarks, deleteBookmark, parseSubtitle, exportSRT,
     saveSubtitle, listSubtitles, translateCues
   });
 })(typeof window !== 'undefined' ? window : globalThis);
