@@ -13,7 +13,17 @@
   var away = state.seenAt ? Date.now() - state.seenAt : Infinity
   var recent = away < 12 * HOUR
   var lock = read('petrichor_lockscreen_v1') || {}
-  var sec = typeof lock.autoLockSec === 'number' ? lock.autoLockSec : 60
+  // 把以前的自动锁定时间一次性改成「仅启动时」，切回后台的应用不再回到锁屏；之后在设置里改了就按设置来
+  try {
+    if (!localStorage.getItem('petrichor_autolock_migrated')) {
+      if (typeof lock.autoLockSec === 'number' && lock.autoLockSec >= 0) {
+        lock.autoLockSec = -1
+        localStorage.setItem('petrichor_lockscreen_v1', JSON.stringify(lock))
+      }
+      localStorage.setItem('petrichor_autolock_migrated', '1')
+    }
+  } catch (e) {}
+  var sec = typeof lock.autoLockSec === 'number' ? lock.autoLockSec : -1
   // 免锁时间跟随「自动锁定」设置：立即 = 照常锁；N 分钟 = N 分钟内免锁；仅启动时 = 12 小时内免锁
   var limit = sec < 0 ? 12 * HOUR : sec * 1000
   window.__prResume = {
